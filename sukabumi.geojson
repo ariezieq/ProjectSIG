@@ -1,0 +1,29 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "district": "Cikole",
+        "district_code": "3271010",
+        "province": "Jawa Barat"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[106.935, -6.928], [106.925, -6.928], [106.925, -6.918], [106.935, -6.928]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "district": "Warudoyong",
+        "district_code": "3271020",
+        "province": "Jawa Barat"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[106.915, -6.925], [106.925, -6.925], [106.925, -6.935], [106.915, -6.935], [106.915, -6.925]]]
+      }
+    }
+  ]
+}

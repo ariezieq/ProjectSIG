@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Peta Interaktif Sukabumi</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <style>
+      #map {
+        height: 600px;
+        width: 100%;
+      }
+
+      .leaflet-popup-content {
+        font-size: 14px;
+      }
+
+      .custom-popup button {
+        background-color: #007bff;
+        color: white;
+        border: none;
+        padding: 6px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      .custom-popup button:hover {
+        background-color: #0056b3;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h2 style="text-align:center;">🗺️ Peta Interaktif Kota Sukabumi</h2>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+      // Inisialisasi peta
+      var map = L.map("map").setView([-6.925, 106.928], 13);
+
+      // Tambahkan tile layer
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors",
+      }).addTo(map);
+
+      // Custom icon marker
+      var customIcon = L.icon({
+        iconUrl:
+          "https://cdn-icons-png.flaticon.com/512/684/684908.png", // pin merah
+        iconSize: [35, 45],
+        iconAnchor: [17, 42],
+        popupAnchor: [0, -35],
+      });
+
+      // Tambahkan marker utama
+      var marker = L.marker([-6.925, 106.928], { icon: customIcon })
+        .addTo(map)
+        .bindPopup("<b>Kota Sukabumi</b><br>Ini adalah pusat kota.")
+        .openPopup();
+
+      // Muat file GeoJSON
+      fetch("sukabumi.geojson")
+        .then((res) => res.json())
+        .then((data) => {
+          geojsonLayer = L.geoJSON(data, {
+            style: {
+              color: "blue",
+              weight: 2,
+              fillColor: "#3388ff",
+              fillOpacity: 0.2,
+            },
+            onEachFeature: function (feature, layer) {
+              // Tooltip saat hover
+              layer.bindTooltip(`<b>${feature.properties.district}</b>`, {
+                sticky: true,
+              });
+
+              // Popup HTML interaktif
+              layer.bindPopup(`
+                <div class="custom-popup">
+                  <b>Kecamatan:</b> ${feature.properties.district}<br>
+                  <b>Kode:</b> ${feature.properties.district_code}<br>
+                  <b>Provinsi:</b> ${feature.properties.province}<br><br>
+                  <button onclick="alert('Anda mengklik wilayah: ${feature.properties.district}')">Klik Saya</button>
+                </div>
+              `);
+
+              // Efek hover dan klik
+              layer.on({
+                mouseover: function (e) {
+                  e.target.setStyle({
+                    weight: 3,
+                    color: "red",
+                    fillColor: "orange",
+                    fillOpacity: 0.6,
+                  });
+                  e.target.bringToFront();
+                },
+                mouseout: function (e) {
+                  geojsonLayer.resetStyle(e.target);
+                },
+                click: function (e) {
+                  map.fitBounds(e.target.getBounds());
+                },
+              });
+            },
+          }).addTo(map);
+        });
+
+      // Tombol reset zoom
+      L.Control.ResetView = L.Control.extend({
+        onAdd: function () {
+          var btn = L.DomUtil.create("button");
+          btn.innerHTML = "🔁 Reset Zoom";
+          btn.style.background = "#007bff";
+          btn.style.color = "white";
+          btn.style.border = "none";
+          btn.style.padding = "6px 10px";
+          btn.style.borderRadius = "5px";
+          btn.style.cursor = "pointer";
+          btn.onclick = function () {
+            map.setView([-6.925, 106.928], 13);
+          };
+          return btn;
+        },
+      });
+      L.control.resetView = function (opts) {
+        return new L.Control.ResetView(opts);
+      };
+      L.control.resetView({ position: "topright" }).addTo(map);
+    </script>
+  </body>
+</html>
